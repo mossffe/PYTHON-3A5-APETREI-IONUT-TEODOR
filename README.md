@@ -3,3 +3,5 @@
 Student: Apetrei Ionuț-Teodor
 
 Grupa: 3A5
+
+Proiect: A.5 Minesweeper

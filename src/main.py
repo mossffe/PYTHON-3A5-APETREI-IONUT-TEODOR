@@ -1,6 +1,7 @@
 from imgui_bundle import imgui, hello_imgui
 from imgui_bundle.imgui import ImVec2 as vec2
 from typing import List
+import random
 
 
 class Cell:
@@ -11,11 +12,13 @@ class Cell:
 
 class Config:
     main_font = None
+    is_config_done = False
 
     grid_size = vec2(16, 16)
     mine_count = 40
+    is_first_click = True
+
     board: List[List[Cell]] = []
-    is_config_done = False
 
 
 cfg = Config()
@@ -50,9 +53,12 @@ def config_window(cfg: Config):
     cfg.grid_size = vec2(w, h)
 
     cfg.mine_count = imgui.input_int("mines", cfg.mine_count, 1)[1]
+    # TODO: There should be a warning here if the mine counter > w * h - 1
+    # also if there is 0 mines
 
     if imgui.button("Play", (100, 30)):
         cfg.board = [[Cell() for _ in range(0, w)] for _ in range(0, h)]
+        cfg.is_first_click = True
         cfg.is_config_done = True
         pass
 
@@ -74,8 +80,11 @@ def is_valid_pos(cfg, i, j):
 def get_neigh_mine_count(cfg, i, j):
     counter = 0
 
-    for ni in [-1, 0, +1]:
-        for nj in [-1, 0, +1]:
+    for y in [-1, 0, +1]:
+        for x in [-1, 0, +1]:
+            ni = i + y
+            nj = j + x
+
             if (ni, nj) == (0, 0) or not is_valid_pos(cfg, ni, nj):
                 continue
 
@@ -92,6 +101,9 @@ def get_cell_label(cfg, i, j):
         return "\uf024"
 
     if cell.is_revealed:
+        if cell.is_rigged:
+            return "\U000f0691"
+
         counter = get_neigh_mine_count(cfg, i, j)
         if counter != 0:
             return str(counter)
@@ -112,9 +124,28 @@ def check_cell_pressed(cfg, i, j):
         handle_cell_right_click(cfg, i, j)
 
 
+def board_place_mines(cfg, i_first, j_first):
+    counter = cfg.mine_count
+
+    w = int(cfg.grid_size.x)
+    h = int(cfg.grid_size.y)
+
+    while not counter == 0:
+        i = random.randrange(0, h)
+        j = random.randrange(0, w)
+
+        if (i, j) != (i_first, j_first) and not cfg.board[i][j].is_rigged:
+            cfg.board[i][j].is_rigged = True
+            counter -= 1
+
+
 def handle_cell_left_click(cfg, i, j):
     cfg.board[i][j].is_revealed = True
     cfg.board[i][j].is_flagged = False
+
+    if cfg.is_first_click:
+        board_place_mines(cfg, i, j)
+        cfg.is_first_click = False
     pass
 
 

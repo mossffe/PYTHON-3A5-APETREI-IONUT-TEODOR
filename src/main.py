@@ -82,10 +82,13 @@ def get_neigh_mine_count(cfg, i, j):
 
     for y in [-1, 0, +1]:
         for x in [-1, 0, +1]:
+            if (y, x) == (0, 0):
+                continue
+
             ni = i + y
             nj = j + x
 
-            if (ni, nj) == (0, 0) or not is_valid_pos(cfg, ni, nj):
+            if not is_valid_pos(cfg, ni, nj):
                 continue
 
             if cfg.board[ni][nj].is_rigged:

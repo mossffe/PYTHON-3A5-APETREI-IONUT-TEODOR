@@ -53,7 +53,46 @@ def config_window(cfg: Config):
     return
 
 
-def handle_cell_pressed(cfg, i, j):
+def is_valid_pos(cfg, i, j):
+    w = int(cfg.grid_size.x)
+    h = int(cfg.grid_size.y)
+    return (i >= 0 and i < h) and (j >= 0 and j < w)
+
+
+def get_neigh_mine_count(cfg, i, j):
+    counter = 0
+
+    for ni in [-1, 0, +1]:
+        for nj in [-1, 0, +1]:
+            if (ni, nj) == (0, 0) or not is_valid_pos(cfg, ni, nj):
+                continue
+
+            if cfg.board[ni][nj].is_rigged:
+                counter += 1
+
+    return counter
+
+
+def get_cell_label(cfg, i, j):
+    cell = cfg.board[i][j]
+
+    if cell.is_flagged:
+        return "🚩"
+
+    if cell.is_revealed:
+        counter = get_neigh_mine_count(cfg, i, j)
+        if counter != 0:
+            return str(counter)
+
+    return ""
+
+
+def handle_cell_right_click(cfg, i, j):
+    if imgui.is_item_clicked(imgui.MouseButton_.right):
+        cfg.board[i][j].is_flagged = not cfg.board[i][j].is_flagged
+
+
+def handle_cell_left_click(cfg, i, j):
     cfg.board[i][j].is_revealed = True
     pass
 
@@ -78,11 +117,15 @@ def game_window(cfg: Config):
 
     for i in range(0, h):
         for j in range(0, w):
+            label = get_cell_label(cfg, i, j)
             imgui.begin_disabled(cfg.board[i][j].is_revealed)
 
             imgui.set_cursor_pos(cursor)
-            if imgui.button(f"##cell{i}:{j}", cell_size_px):
-                handle_cell_pressed(cfg, i, j)
+            if imgui.button(f"{label}##cell{i}:{j}", cell_size_px):
+                handle_cell_left_click(cfg, i, j)
+
+            if imgui.is_item_clicked(imgui.MouseButton_.right):
+                handle_cell_right_click(cfg, i, j)
 
             imgui.end_disabled()
 

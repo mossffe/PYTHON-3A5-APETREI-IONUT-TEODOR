@@ -14,15 +14,14 @@ def gui_exit():
     return
 
 
-def poll_keyboard():
+def poll_keyboard(cfg: Config):
     if imgui.is_key_pressed(imgui.Key.escape):
         gui_exit()
     pass
 
 
 # presets with beginner, intermediate and expert
-def config_window():
-    global cfg
+def config_window(cfg: Config):
     imgui.begin("Config")
     w = imgui.input_int("width", cfg.grid_size[0], 1)[1]
     h = imgui.input_int("height", cfg.grid_size[1], 1)[1]
@@ -41,8 +40,7 @@ def config_window():
     return
 
 
-def game_window():
-    global cfg
+def game_window(cfg: Config):
     imgui.begin("Play")
 
     for i in range(0, cfg.grid_size[0]):
@@ -57,13 +55,13 @@ def game_window():
 
 def gui():
     global cfg
-    poll_keyboard()
+    poll_keyboard(cfg)
 
     if not cfg.is_config_done:
-        config_window()
+        config_window(cfg)
 
     if cfg.is_config_done:
-        game_window()
+        game_window(cfg)
 
     pass
 

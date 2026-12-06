@@ -5,7 +5,7 @@ Grupa: 3A5 \
 Proiect: A.5 Minesweeper
 
 Progress: \
-[] Phase 1 \
+[x] Phase 1 \
 [x] Phase 2 \
 [] Phase 3 \
 [] Phase 4 \

@@ -10,6 +10,8 @@ class Cell:
 
 
 class Config:
+    main_font = None
+
     grid_size = vec2(16, 16)
     mine_count = 40
     board: List[List[Cell]] = []
@@ -17,6 +19,16 @@ class Config:
 
 
 cfg = Config()
+
+
+def on_load_fonts():
+    global cfg
+    cfg.main_font = imgui.get_io().fonts.add_font_from_file_ttf(
+        "fonts/NotoSansNerdFont-Regular.ttf", 20.0)
+
+    if cfg.main_font is None:
+        raise Exception("asdf!")
+    pass
 
 
 def gui_exit():
@@ -39,13 +51,13 @@ def config_window(cfg: Config):
 
     cfg.mine_count = imgui.input_int("mines", cfg.mine_count, 1)[1]
 
-    if imgui.button("Play", (100, 25)):
+    if imgui.button("Play", (100, 30)):
         cfg.board = [[Cell() for _ in range(0, w)] for _ in range(0, h)]
         cfg.is_config_done = True
         pass
 
     imgui.same_line()
-    if imgui.button("Exit", (100, 25)):
+    if imgui.button("Exit", (100, 30)):
         gui_exit()
         pass
 
@@ -77,7 +89,7 @@ def get_cell_label(cfg, i, j):
     cell = cfg.board[i][j]
 
     if cell.is_flagged:
-        return "🚩"
+        return "\uf024"
 
     if cell.is_revealed:
         counter = get_neigh_mine_count(cfg, i, j)
@@ -92,8 +104,17 @@ def handle_cell_right_click(cfg, i, j):
         cfg.board[i][j].is_flagged = not cfg.board[i][j].is_flagged
 
 
+def check_cell_pressed(cfg, i, j):
+    if imgui.is_item_clicked(imgui.MouseButton_.left):
+        handle_cell_left_click(cfg, i, j)
+
+    if imgui.is_item_clicked(imgui.MouseButton_.right):
+        handle_cell_right_click(cfg, i, j)
+
+
 def handle_cell_left_click(cfg, i, j):
     cfg.board[i][j].is_revealed = True
+    cfg.board[i][j].is_flagged = False
     pass
 
 
@@ -121,11 +142,9 @@ def game_window(cfg: Config):
             imgui.begin_disabled(cfg.board[i][j].is_revealed)
 
             imgui.set_cursor_pos(cursor)
-            if imgui.button(f"{label}##cell{i}:{j}", cell_size_px):
-                handle_cell_left_click(cfg, i, j)
+            imgui.button(f"{label}##cell{i}:{j}", cell_size_px)
 
-            if imgui.is_item_clicked(imgui.MouseButton_.right):
-                handle_cell_right_click(cfg, i, j)
+            check_cell_pressed(cfg, i, j)
 
             imgui.end_disabled()
 
@@ -142,12 +161,17 @@ def gui():
     global cfg
     poll_keyboard(cfg)
 
+    if cfg.main_font is not None:
+        imgui.push_font(cfg.main_font, 0.0)
+
     if not cfg.is_config_done:
         config_window(cfg)
 
     if cfg.is_config_done:
         game_window(cfg)
 
+    if cfg.main_font is not None:
+        imgui.pop_font()
     pass
 
 
@@ -156,6 +180,7 @@ runner_params.app_window_params.window_title = "Minesweeper"
 runner_params.imgui_window_params.default_imgui_window_type = (
     hello_imgui.DefaultImGuiWindowType.provide_full_screen_dock_space
 )
+runner_params.callbacks.load_additional_fonts = on_load_fonts
 runner_params.callbacks.show_gui = gui
 
 hello_imgui.run(runner_params)

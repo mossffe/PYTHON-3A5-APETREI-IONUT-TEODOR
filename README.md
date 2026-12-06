@@ -2,7 +2,7 @@
 
 Student: Apetrei Ionuț-Teodor \
 Grupa: 3A5 \
-Proiect: A.5 Minesweeper \
+Proiect: A.5 Minesweeper
 
 Progress: \
 [] Phase 1 \
@@ -10,4 +10,4 @@ Progress: \
 [] Phase 3 \
 [] Phase 4 \
 [] Phase 5 \
-[] Phase 6 \
+[] Phase 6

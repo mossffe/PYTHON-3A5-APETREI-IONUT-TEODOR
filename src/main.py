@@ -111,9 +111,9 @@ def get_cell_label(cfg, i, j):
     return ""
 
 
-def handle_cell_right_click(cfg, i, j):
-    if imgui.is_item_clicked(imgui.MouseButton_.right):
-        cfg.board[i][j].is_flagged = not cfg.board[i][j].is_flagged
+def reveal_cell(cfg, i, j):
+    cfg.board[i][j].is_revealed = True
+    cfg.board[i][j].is_flagged = False
 
 
 def check_cell_pressed(cfg, i, j):
@@ -122,6 +122,10 @@ def check_cell_pressed(cfg, i, j):
 
     if imgui.is_item_clicked(imgui.MouseButton_.right):
         handle_cell_right_click(cfg, i, j)
+
+
+def handle_cell_right_click(cfg, i, j):
+    cfg.board[i][j].is_flagged = not cfg.board[i][j].is_flagged
 
 
 def board_place_mines(cfg, i_first, j_first):
@@ -139,6 +143,31 @@ def board_place_mines(cfg, i_first, j_first):
             counter -= 1
 
 
+def flood_fill_reveal_zeroes(cfg, start_i, start_j):
+    queue = list()
+    queue.append((start_i, start_j))
+
+    visited = set()
+    visited.add((start_i, start_j))
+
+    while not len(queue) == 0:
+        (i, j) = queue.pop(0)
+
+        for y in [-1, 0, +1]:
+            for x in [-1, 0, +1]:
+                if (y, x) != (0, 0):
+                    ni = i + y
+                    nj = j + x
+
+                    if is_valid_pos(cfg, ni, nj):
+                        reveal_cell(cfg, ni, nj)
+
+                        if get_neigh_mine_count(cfg, ni, nj) == 0:
+                            if not (ni, nj) in visited:
+                                queue.append((ni, nj))
+                                visited.add((ni, nj))
+
+
 def handle_cell_left_click(cfg, i, j):
     cfg.board[i][j].is_revealed = True
     cfg.board[i][j].is_flagged = False
@@ -146,6 +175,9 @@ def handle_cell_left_click(cfg, i, j):
     if cfg.is_first_click:
         board_place_mines(cfg, i, j)
         cfg.is_first_click = False
+
+    if get_neigh_mine_count(cfg, i, j) == 0:
+        flood_fill_reveal_zeroes(cfg, i, j)
     pass
 
 

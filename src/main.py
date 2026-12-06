@@ -2,8 +2,16 @@ from imgui_bundle import imgui, hello_imgui
 from imgui_bundle.imgui import ImVec2 as vec2
 
 
+class Cell:
+    is_revealed = False
+    is_rigged = False
+    is_flagged = False
+
+
 class Config:
     grid_size = vec2(16, 16)
+    mine_count = 40
+    board = []
     is_config_done = False
 
 
@@ -28,7 +36,10 @@ def config_window(cfg: Config):
     h = imgui.input_int("height", int(cfg.grid_size.y), 1)[1]
     cfg.grid_size = vec2(w, h)
 
+    cfg.mine_count = imgui.input_int("mines", cfg.mine_count, 1)[1]
+
     if imgui.button("Play", (100, 25)):
+        cfg.board = [[Cell() for _ in range(0, w)] for _ in range(0, h)]
         cfg.is_config_done = True
         pass
 

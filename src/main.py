@@ -1,5 +1,6 @@
 from imgui_bundle import imgui, hello_imgui
 from imgui_bundle.imgui import ImVec2 as vec2
+from typing import List
 
 
 class Cell:
@@ -11,7 +12,7 @@ class Cell:
 class Config:
     grid_size = vec2(16, 16)
     mine_count = 40
-    board = []
+    board: List[List[Cell]] = []
     is_config_done = False
 
 
@@ -52,6 +53,11 @@ def config_window(cfg: Config):
     return
 
 
+def handle_cell_pressed(cfg, i, j):
+    cfg.board[i][j].is_revealed = True
+    pass
+
+
 def game_window(cfg: Config):
     imgui.begin("Game")
     window_size_px = imgui.get_content_region_avail()
@@ -72,9 +78,16 @@ def game_window(cfg: Config):
 
     for i in range(0, h):
         for j in range(0, w):
+            imgui.begin_disabled(cfg.board[i][j].is_revealed)
+
             imgui.set_cursor_pos(cursor)
-            imgui.button(f"##cell{i}:{j}", cell_size_px)
+            if imgui.button(f"##cell{i}:{j}", cell_size_px):
+                handle_cell_pressed(cfg, i, j)
+
+            imgui.end_disabled()
+
             cursor.x += cell_size_px.x
+
         cursor.x = grid_offset_px.x
         cursor.y += cell_size_px.y
 

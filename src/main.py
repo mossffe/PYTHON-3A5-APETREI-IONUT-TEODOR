@@ -1,8 +1,9 @@
 from imgui_bundle import imgui, hello_imgui
+from imgui_bundle.imgui import ImVec2 as vec2
 
 
 class Config:
-    grid_size = (16, 16)
+    grid_size = vec2(16, 16)
     is_config_done = False
 
 
@@ -23,9 +24,9 @@ def poll_keyboard(cfg: Config):
 # presets with beginner, intermediate and expert
 def config_window(cfg: Config):
     imgui.begin("Config")
-    w = imgui.input_int("width", cfg.grid_size[0], 1)[1]
-    h = imgui.input_int("height", cfg.grid_size[1], 1)[1]
-    cfg.grid_size = (w, h)
+    w = imgui.input_int("width", int(cfg.grid_size.x), 1)[1]
+    h = imgui.input_int("height", int(cfg.grid_size.y), 1)[1]
+    cfg.grid_size = vec2(w, h)
 
     if imgui.button("Play", (100, 25)):
         cfg.is_config_done = True
@@ -41,13 +42,30 @@ def config_window(cfg: Config):
 
 
 def game_window(cfg: Config):
-    imgui.begin("Play")
+    imgui.begin("Game")
+    window_size_px = imgui.get_content_region_avail()
 
-    for i in range(0, cfg.grid_size[0]):
-        imgui.new_line()
-        for j in range(0, cfg.grid_size[1]):
-            imgui.same_line()
-            imgui.button(f"##cell{i}:{j}", (20, 20))
+    cell_len_px = min(window_size_px.x / cfg.grid_size.x,
+                      window_size_px.y / cfg.grid_size.y)
+    cell_size_px = vec2(cell_len_px, cell_len_px)
+
+    grid_size_px = cell_size_px * cfg.grid_size
+    grid_offset_px = (window_size_px - grid_size_px) / 2
+    grid_offset_px.y += imgui.get_frame_height()
+    grid_offset_px.y += imgui.get_style().window_padding.y / 2
+
+    w = int(cfg.grid_size.x)
+    h = int(cfg.grid_size.y)
+
+    cursor = vec2(grid_offset_px)
+
+    for i in range(0, h):
+        for j in range(0, w):
+            imgui.set_cursor_pos(cursor)
+            imgui.button(f"##cell{i}:{j}", cell_size_px)
+            cursor.x += cell_size_px.x
+        cursor.x = grid_offset_px.x
+        cursor.y += cell_size_px.y
 
     imgui.end()
     pass

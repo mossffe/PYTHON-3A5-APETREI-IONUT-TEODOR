@@ -8,6 +8,7 @@ class Cell:
     is_revealed = False
     is_rigged = False
     is_flagged = False
+    value = 0
 
 
 class Config:
@@ -110,7 +111,7 @@ def get_cell_label(cfg, i, j):
         if cell.is_rigged:
             return "\U000f0691"
 
-        counter = get_neigh_mine_count(cfg, i, j)
+        counter = cell.value
         if counter != 0:
             return str(counter)
 
@@ -134,6 +135,15 @@ def handle_cell_right_click(cfg, i, j):
     cfg.board[i][j].is_flagged = not cfg.board[i][j].is_flagged
 
 
+def cache_cell_values(cfg):
+    w = int(cfg.grid_size.x)
+    h = int(cfg.grid_size.y)
+
+    for i in range(0, h):
+        for j in range(0, w):
+            cfg.board[i][j].value = get_neigh_mine_count(cfg, i, j)
+
+
 def board_place_mines(cfg, i_first, j_first):
     counter = cfg.mine_count
 
@@ -147,6 +157,8 @@ def board_place_mines(cfg, i_first, j_first):
         if (i, j) != (i_first, j_first) and not cfg.board[i][j].is_rigged:
             cfg.board[i][j].is_rigged = True
             counter -= 1
+
+        cache_cell_values(cfg)
 
 
 def flood_fill_reveal_zeroes(cfg, start_i, start_j):
@@ -168,7 +180,7 @@ def flood_fill_reveal_zeroes(cfg, start_i, start_j):
                     if is_valid_pos(cfg, ni, nj):
                         reveal_cell(cfg, ni, nj)
 
-                        if get_neigh_mine_count(cfg, ni, nj) == 0:
+                        if cfg.board[ni][nj].value == 0:
                             if not (ni, nj) in visited:
                                 queue.append((ni, nj))
                                 visited.add((ni, nj))
@@ -182,7 +194,7 @@ def handle_cell_left_click(cfg, i, j):
         board_place_mines(cfg, i, j)
         cfg.is_first_click = False
 
-    if get_neigh_mine_count(cfg, i, j) == 0:
+    if cfg.board[i][j].value == 0:
         flood_fill_reveal_zeroes(cfg, i, j)
     pass
 

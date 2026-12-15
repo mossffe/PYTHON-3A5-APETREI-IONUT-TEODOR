@@ -108,9 +108,11 @@ def get_cell_label(cfg, i, j):
 
 
 def reveal_cell(cfg, i, j):
+    if not cfg.board[i][j].is_revealed:
+        cfg.revealed_cells_count += 1
+
     cfg.board[i][j].is_revealed = True
     cfg.board[i][j].is_flagged = False
-    cfg.revealed_cells_count += 1
 
     w = int(cfg.grid_size.x)
     h = int(cfg.grid_size.y)

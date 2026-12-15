@@ -143,7 +143,7 @@ def cache_cell_values(cfg):
             cfg.board[i][j].value = get_neigh_mine_count(cfg, i, j)
 
 
-def board_place_mines(cfg, i_first, j_first):
+def game_place_mines(cfg, i_first, j_first):
     counter = cfg.mine_count
 
     w = int(cfg.grid_size.x)
@@ -153,11 +153,15 @@ def board_place_mines(cfg, i_first, j_first):
         i = random.randrange(0, h)
         j = random.randrange(0, w)
 
-        if (i, j) != (i_first, j_first) and not cfg.board[i][j].is_rigged:
-            cfg.board[i][j].is_rigged = True
-            counter -= 1
+        i_diff = abs(i_first - i)
+        j_diff = abs(j_first - j)
 
-        cache_cell_values(cfg)
+        if not cfg.board[i][j].is_rigged:
+            if (i_diff, j_diff) != 0 and (i_diff > 1 or j_diff > 1):
+                cfg.board[i][j].is_rigged = True
+                counter -= 1
+
+    cache_cell_values(cfg)
 
 
 def flood_fill_reveal_zeroes(cfg, start_i, start_j):
@@ -189,7 +193,7 @@ def handle_cell_left_click(cfg, i, j):
     reveal_cell(cfg, i, j)
 
     if cfg.is_first_click:
-        board_place_mines(cfg, i, j)
+        game_place_mines(cfg, i, j)
         cfg.is_first_click = False
 
     if cfg.board[i][j].value == 0:
@@ -230,7 +234,7 @@ def config_window(cfg: Config):
 
         cfg.mine_count = imgui.input_int("mines", cfg.mine_count, 1)[1]
 
-        if cfg.mine_count >= w * h:
+        if cfg.mine_count > w * h - 9:
             imgui.text_colored(
                 imgui.ImVec4(1.0, 0.0, 0.0, 1.0),
                 "There are too many mines!!"

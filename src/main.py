@@ -18,6 +18,7 @@ class Config:
     grid_size = vec2(16, 16)
     mine_count = 40
     is_first_click = True
+    revealed_cells_count = 0
 
     game_over = False
     player_won = False
@@ -35,6 +36,7 @@ def game_reset(cfg):
 
     cfg.board = [[Cell() for _ in range(0, w)] for _ in range(0, h)]
     cfg.is_first_click = True
+    revealed_cells_count = 0
 
 
 def on_load_fonts():
@@ -107,6 +109,14 @@ def get_cell_label(cfg, i, j):
 def reveal_cell(cfg, i, j):
     cfg.board[i][j].is_revealed = True
     cfg.board[i][j].is_flagged = False
+    cfg.revealed_cells_count += 1
+
+    w = int(cfg.grid_size.x)
+    h = int(cfg.grid_size.y)
+
+    if w * h - cfg.revealed_cells_count == cfg.mine_count:
+        cfg.game_over = True
+        cfg.player_won = True
 
 
 def check_cell_pressed(cfg, i, j):
@@ -173,8 +183,7 @@ def flood_fill_reveal_zeroes(cfg, start_i, start_j):
 
 
 def handle_cell_left_click(cfg, i, j):
-    cfg.board[i][j].is_revealed = True
-    cfg.board[i][j].is_flagged = False
+    reveal_cell(cfg, i, j)
 
     if cfg.is_first_click:
         board_place_mines(cfg, i, j)

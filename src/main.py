@@ -46,32 +46,6 @@ def poll_keyboard(cfg: Config):
     pass
 
 
-# presets with beginner, intermediate and expert
-def config_window(cfg: Config):
-    imgui.begin("Config")
-    w = imgui.input_int("width", int(cfg.grid_size.x), 1)[1]
-    h = imgui.input_int("height", int(cfg.grid_size.y), 1)[1]
-    cfg.grid_size = vec2(w, h)
-
-    cfg.mine_count = imgui.input_int("mines", cfg.mine_count, 1)[1]
-    # TODO: There should be a warning here if the mine counter > w * h - 1
-    # also if there is 0 mines
-
-    if imgui.button("Play", (100, 30)):
-        cfg.board = [[Cell() for _ in range(0, w)] for _ in range(0, h)]
-        cfg.is_first_click = True
-        cfg.is_config_done = True
-        pass
-
-    imgui.same_line()
-    if imgui.button("Exit", (100, 30)):
-        gui_exit()
-        pass
-
-    imgui.end()
-    return
-
-
 def is_valid_pos(cfg, i, j):
     w = int(cfg.grid_size.x)
     h = int(cfg.grid_size.y)
@@ -197,6 +171,38 @@ def handle_cell_left_click(cfg, i, j):
     if cfg.board[i][j].value == 0:
         flood_fill_reveal_zeroes(cfg, i, j)
     pass
+
+
+# presets with beginner, intermediate and expert
+def config_window(cfg: Config):
+    imgui.begin("Config")
+    w = imgui.input_int("width", int(cfg.grid_size.x), 1)[1]
+    h = imgui.input_int("height", int(cfg.grid_size.y), 1)[1]
+    cfg.grid_size = vec2(w, h)
+
+    cfg.mine_count = imgui.input_int("mines", cfg.mine_count, 1)[1]
+
+    if cfg.mine_count >= w * h:
+        imgui.text_colored(
+            imgui.ImVec4(1.0, 0.0, 0.0, 1.0),
+            "There are too many mines!!"
+        )
+
+    imgui.begin_disabled(cfg.mine_count >= w * h)
+    if imgui.button("Play", (100, 30)):
+        cfg.board = [[Cell() for _ in range(0, w)] for _ in range(0, h)]
+        cfg.is_first_click = True
+        cfg.is_config_done = True
+        pass
+    imgui.end_disabled()
+
+    imgui.same_line()
+    if imgui.button("Exit", (100, 30)):
+        gui_exit()
+        pass
+
+    imgui.end()
+    return
 
 
 def game_window(cfg: Config):

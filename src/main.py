@@ -215,7 +215,7 @@ def config_window(cfg: Config):
                                      flags=imgui.TreeNodeFlags_.default_open)
     if opened:
         items = ["Begginer", "Intermediate", "Expert"]
-        interacted, cfg.difficulty = imgui.combo("Level",
+        interacted, cfg.difficulty = imgui.combo("level",
                                                  cfg.difficulty, items)
 
         if interacted:
@@ -229,6 +229,7 @@ def config_window(cfg: Config):
                 cfg.grid_size = vec2(30, 16)
                 cfg.mine_count = 99
 
+    error = False
     opened = imgui.collapsing_header("Advanced",
                                      flags=imgui.TreeNodeFlags_.default_open)
     if opened:
@@ -238,15 +239,19 @@ def config_window(cfg: Config):
 
         cfg.mine_count = imgui.input_int("mines", cfg.mine_count, 1)[1]
 
-        if cfg.mine_count > w * h - 9:
+        if w < 1 or h < 1:
+            imgui.text_colored(imgui.ImVec4(1.0, 0.0, 0.0, 1.0),
+                               "Invalid grid size!!")
+            error = True
+
+        elif cfg.mine_count > w * h - 9:
             imgui.text_colored(
                 imgui.ImVec4(1.0, 0.0, 0.0, 1.0),
                 "There are too many mines!!"
             )
+            error = True
 
-    imgui.begin_disabled(
-        cfg.mine_count >= int(cfg.grid_size.x) * int(cfg.grid_size.y)
-    )
+    imgui.begin_disabled(error)
     if imgui.button("Play", (100, 30)):
         game_reset(cfg)
         cfg.is_config_done = True

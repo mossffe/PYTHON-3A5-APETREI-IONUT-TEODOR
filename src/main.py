@@ -23,6 +23,7 @@ class Config:
     game_over = False
     player_won = False
     open_popup = True
+    difficulty = 1
 
     board: List[List[Cell]] = []
 
@@ -36,7 +37,7 @@ def game_reset(cfg):
 
     cfg.board = [[Cell() for _ in range(0, w)] for _ in range(0, h)]
     cfg.is_first_click = True
-    revealed_cells_count = 0
+    cfg.revealed_cells_count = 0
 
 
 def on_load_fonts():
@@ -199,22 +200,43 @@ def handle_cell_left_click(cfg, i, j):
     pass
 
 
+# TODO: hud in game area that shows remaining cells and a quit button
 # presets with beginner, intermediate and expert
 def config_window(cfg: Config):
     imgui.begin("Config")
-    w = imgui.input_int("width", int(cfg.grid_size.x), 1)[1]
-    h = imgui.input_int("height", int(cfg.grid_size.y), 1)[1]
-    cfg.grid_size = vec2(w, h)
+    opened = imgui.collapsing_header("Difficulty", flags=imgui.TreeNodeFlags_.default_open)
+    if opened:
+        items = ["Begginer", "Intermediate", "Advanced"]
+        interacted, cfg.difficulty = imgui.combo("Level", cfg.difficulty, items)
 
-    cfg.mine_count = imgui.input_int("mines", cfg.mine_count, 1)[1]
+        if interacted:
+            if cfg.difficulty == 0:
+                cfg.grid_size = vec2(8, 8)
+                cfg.mine_count = 10
+            elif cfg.difficulty == 1:
+                cfg.grid_size = vec2(16, 16)
+                cfg.mine_count = 40
+            elif cfg.difficulty == 2:
+                cfg.grid_size = vec2(30, 16)
+                cfg.mine_count = 99
 
-    if cfg.mine_count >= w * h:
-        imgui.text_colored(
-            imgui.ImVec4(1.0, 0.0, 0.0, 1.0),
-            "There are too many mines!!"
-        )
+    opened = imgui.collapsing_header("Advanced", flags=imgui.TreeNodeFlags_.default_open)
+    if opened:
+        w = imgui.input_int("width", int(cfg.grid_size.x), 1)[1]
+        h = imgui.input_int("height", int(cfg.grid_size.y), 1)[1]
+        cfg.grid_size = vec2(w, h)
 
-    imgui.begin_disabled(cfg.mine_count >= w * h)
+        cfg.mine_count = imgui.input_int("mines", cfg.mine_count, 1)[1]
+
+        if cfg.mine_count >= w * h:
+            imgui.text_colored(
+                imgui.ImVec4(1.0, 0.0, 0.0, 1.0),
+                "There are too many mines!!"
+            )
+
+    imgui.begin_disabled(
+        cfg.mine_count >= int(cfg.grid_size.x) * int(cfg.grid_size.y)
+    )
     if imgui.button("Play", (100, 30)):
         game_reset(cfg)
         cfg.is_config_done = True

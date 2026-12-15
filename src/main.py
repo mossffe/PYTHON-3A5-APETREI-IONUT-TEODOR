@@ -19,10 +19,22 @@ class Config:
     mine_count = 40
     is_first_click = True
 
+    game_over = False
+    player_won = False
+    open_popup = True
+
     board: List[List[Cell]] = []
 
 
 cfg = Config()
+
+
+def game_reset(cfg):
+    w = int(cfg.grid_size.x)
+    h = int(cfg.grid_size.y)
+
+    cfg.board = [[Cell() for _ in range(0, w)] for _ in range(0, h)]
+    cfg.is_first_click = True
 
 
 def on_load_fonts():
@@ -170,6 +182,11 @@ def handle_cell_left_click(cfg, i, j):
 
     if cfg.board[i][j].value == 0:
         flood_fill_reveal_zeroes(cfg, i, j)
+
+    if cfg.board[i][j].is_rigged:
+        cfg.game_over = True
+        cfg.player_won = False
+        cfg.open_popup = True
     pass
 
 
@@ -190,8 +207,7 @@ def config_window(cfg: Config):
 
     imgui.begin_disabled(cfg.mine_count >= w * h)
     if imgui.button("Play", (100, 30)):
-        cfg.board = [[Cell() for _ in range(0, w)] for _ in range(0, h)]
-        cfg.is_first_click = True
+        game_reset(cfg)
         cfg.is_config_done = True
         pass
     imgui.end_disabled()
@@ -244,6 +260,31 @@ def game_window(cfg: Config):
     pass
 
 
+def game_over_window(cfg):
+    if cfg.open_popup:
+        imgui.open_popup("Game Over")
+        cfg.open_popup = False
+
+    active = imgui.begin_popup_modal("Game Over")[0]
+    if active:
+        if cfg.player_won:
+            imgui.text("You won!!")
+        else:
+            imgui.text("You lost...")
+
+        if imgui.button("Retry", vec2(100, 30)):
+            game_reset(cfg)
+            imgui.close_current_popup()
+
+        imgui.same_line()
+
+        if imgui.button("Quit", vec2(100, 30)):
+            cfg.is_config_done = False
+            imgui.close_current_popup()
+
+        imgui.end_popup()
+
+
 def gui():
     global cfg
     poll_keyboard(cfg)
@@ -256,6 +297,9 @@ def gui():
 
     if cfg.is_config_done:
         game_window(cfg)
+
+    if cfg.game_over:
+        game_over_window(cfg)
 
     if cfg.main_font is not None:
         imgui.pop_font()

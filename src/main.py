@@ -78,6 +78,9 @@ def is_valid_pos(cfg, i, j):
 
 
 def get_neigh_mine_count(cfg, i, j):
+    if cfg.board[i][j].is_rigged:
+        return 9
+
     counter = 0
 
     for y in [-1, 0, +1]:

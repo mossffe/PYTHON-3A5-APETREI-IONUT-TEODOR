@@ -210,10 +210,12 @@ def handle_cell_left_click(cfg, i, j):
 # presets with beginner, intermediate and expert
 def config_window(cfg: Config):
     imgui.begin("Config")
-    opened = imgui.collapsing_header("Difficulty", flags=imgui.TreeNodeFlags_.default_open)
+    opened = imgui.collapsing_header("Difficulty",
+                                     flags=imgui.TreeNodeFlags_.default_open)
     if opened:
-        items = ["Begginer", "Intermediate", "Advanced"]
-        interacted, cfg.difficulty = imgui.combo("Level", cfg.difficulty, items)
+        items = ["Begginer", "Intermediate", "Expert"]
+        interacted, cfg.difficulty = imgui.combo("Level",
+                                                 cfg.difficulty, items)
 
         if interacted:
             if cfg.difficulty == 0:
@@ -226,7 +228,8 @@ def config_window(cfg: Config):
                 cfg.grid_size = vec2(30, 16)
                 cfg.mine_count = 99
 
-    opened = imgui.collapsing_header("Advanced", flags=imgui.TreeNodeFlags_.default_open)
+    opened = imgui.collapsing_header("Advanced",
+                                     flags=imgui.TreeNodeFlags_.default_open)
     if opened:
         w = imgui.input_int("width", int(cfg.grid_size.x), 1)[1]
         h = imgui.input_int("height", int(cfg.grid_size.y), 1)[1]

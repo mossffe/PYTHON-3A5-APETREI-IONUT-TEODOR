@@ -120,6 +120,7 @@ def reveal_cell(cfg, i, j):
     if w * h - cfg.revealed_cells_count == cfg.mine_count:
         cfg.game_over = True
         cfg.player_won = True
+        cfg.open_popup = True
 
 
 def check_cell_pressed(cfg, i, j):
